@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Multiplica Aventuras - Tablas de Multiplicar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+    :root{
+      --azul:#1976d2;
+      --azul2:#64b5f6;
+      --amarillo:#ffd54f;
+      --verde:#43a047;
+      --rojo:#ef5350;
+      --morado:#7e57c2;
+      --fondo:#fff8e1;
+      --texto:#243247;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Nunito',sans-serif;background:linear-gradient(180deg,#e3f2fd 0%,#fff8e1 50%,#e8f5e9 100%);color:var(--texto);min-height:100vh;}
+    .app{max-width:520px;margin:auto;min-height:100vh;padding:16px 14px 90px;position:relative;overflow:hidden}
+    h1,h2,h3{font-family:'Baloo 2',cursive;line-height:1.05}
+    .screen{display:none;animation:pop .28s ease;}
+    .screen.active{display:block}
+    @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .hero{background:linear-gradient(135deg,var(--azul),var(--morado));color:white;border-radius:30px;padding:22px;box-shadow:0 14px 28px rgba(25,118,210,.25);position:relative;overflow:hidden}
+    .hero h1{font-size:2.3rem;margin-bottom:8px;text-shadow:0 3px 0 rgba(0,0,0,.1)}
+    .hero p{font-size:1.05rem;font-weight:700;max-width:75%}
+    .mascot{position:absolute;right:-4px;bottom:-6px;width:135px;height:135px;}
+    .card{background:rgba(255,255,255,.95);border-radius:24px;padding:18px;margin-top:16px;box-shadow:0 10px 24px rgba(36,50,71,.12);border:3px solid rgba(255,213,79,.5)}
+    .section-title{font-size:1.55rem;color:var(--azul);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    button{border:0;border-radius:18px;padding:14px 12px;font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.14);transition:.15s transform,.15s box-shadow;background:white;color:var(--texto)}
+    button:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.16)}
+    .btn-primary{background:linear-gradient(135deg,var(--amarillo),#ffb300);color:#4a3200}
+    .btn-blue{background:linear-gradient(135deg,var(--azul2),var(--azul));color:white}
+    .btn-green{background:linear-gradient(135deg,#81c784,var(--verde));color:white}
+    .btn-purple{background:linear-gradient(135deg,#b39ddb,var(--morado));color:white}
+    .btn-red{background:linear-gradient(135deg,#ff8a80,var(--rojo));color:white}
+    .table-btn{min-height:74px;font-size:1.35rem;background:linear-gradient(135deg,#ffffff,#e3f2fd)}
+    .pill{display:inline-flex;align-items:center;gap:6px;background:#fff3cd;border:2px solid #ffd54f;border-radius:999px;padding:6px 11px;font-weight:800;margin:4px 4px 4px 0;color:#6d4c00}
+    .topbar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;position:sticky;top:8px;z-index:3}
+    .stat{background:white;border-radius:16px;padding:8px 10px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.1);border:2px solid #e3f2fd;font-size:.92rem}
+    .question-card{text-align:center;background:linear-gradient(180deg,#ffffff,#f3fbff);border:4px solid var(--azul2);border-radius:30px;padding:22px 14px;box-shadow:0 12px 24px rgba(25,118,210,.18)}
+    .operation{font-family:'Baloo 2',cursive;font-size:3.5rem;color:var(--morado);margin:8px 0;text-shadow:0 4px 0 #ede7f6}
+    .context{font-size:1.05rem;font-weight:700;background:#fffde7;border-radius:18px;padding:12px;margin:12px 0;border:2px dashed #fbc02d}
+    .answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+    .answer{font-size:1.5rem;background:white;border:3px solid #bbdefb;min-height:70px}
+    .answer.correct{background:#c8e6c9;border-color:#43a047;animation:bounce .35s ease}
+    .answer.wrong{background:#ffcdd2;border-color:#e53935;animation:shake .35s ease}
+    @keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    .progress{height:18px;background:#e3f2fd;border-radius:999px;overflow:hidden;border:2px solid white;margin:10px 0;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,#66bb6a,#ffd54f,#ff8a65);transition:.3s width}
+    .feedback{text-align:center;font-family:'Baloo 2',cursive;font-size:1.4rem;min-height:42px;margin-top:12px;color:var(--morado)}
+    .visual-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px auto;max-width:320px}
+    .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffd54f;border:2px solid #ffb300;font-size:16px}
+    .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(520px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);padding:8px;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.18);z-index:9}
+    .nav-btn{font-size:.78rem;padding:9px 4px;border-radius:14px;box-shadow:none;background:#f5f7fb}
+    .nav-btn.active{background:var(--azul);color:white}
+    .result-big{text-align:center;font-family:'Baloo 2';font-size:4.5rem;color:var(--verde)}
+    .stars{text-align:center;font-size:2.2rem;margin:8px 0}
+    .badge{background:#ede7f6;color:#4527a0;border-radius:16px;padding:10px;font-weight:900;margin:8px 0}
+    .mini-game{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+    .bubble{aspect-ratio:1/1;border-radius:50%;background:linear-gradient(135deg,#fff,#bbdefb);display:grid;place-items:center;font-size:1.4rem;font-family:'Baloo 2';font-weight:900;border:3px solid #64b5f6;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+    .bubble.hit{background:#c8e6c9;border-color:#43a047}
+    .bubble.miss{background:#ffcdd2;border-color:#e53935}
+    .small{font-size:.95rem;color:#5b6475;line-height:1.35}
+    .list li{margin:8px 0 8px 22px;font-weight:700}
+    .print-link{display:block;text-align:center;margin-top:12px;color:var(--azul);font-weight:900;text-decoration:none}
+    .grade-box{background:linear-gradient(135deg,#e8f5e9,#fffde7);border:3px solid #81c784;border-radius:22px;padding:14px;margin-top:12px;text-align:center;font-weight:900}
+    .grade-number{font-family:'Baloo 2';font-size:3rem;color:var(--verde);display:block}
+    .mix-title{background:linear-gradient(135deg,#ffecb3,#e1bee7);border:3px solid #7e57c2;color:#4527a0;border-radius:24px;padding:14px;text-align:center;margin:14px 0;font-family:'Baloo 2';font-size:1.7rem;box-shadow:0 8px 18px rgba(126,87,194,.16)}
+    .memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+    .memory-card{min-height:70px;background:linear-gradient(135deg,#ffffff,#fff8e1);border:3px solid #ffd54f;font-size:1.1rem}
+    .memory-card.ok{background:#c8e6c9;border-color:#43a047}
+    .memory-card.no{background:#ffcdd2;border-color:#ef5350}
+    @media (max-width:380px){.operation{font-size:2.8rem}.hero h1{font-size:1.9rem}.hero p{max-width:70%;font-size:.95rem}.mascot{width:120px}.answer{font-size:1.25rem}.bottom-nav{gap:5px}.nav-btn{font-size:.7rem}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="home" class="screen active">
+      <div class="hero">
+        <h1>Multiplica Aventuras</h1>
+        <p>Aprende las tablas jugando, ganando estrellas y superando misiones.</p>
+        <svg class="mascot" viewBox="0 0 160 160" aria-label="Mascota robot feliz">
+          <circle cx="80" cy="80" r="62" fill="#FFD54F"/>
+          <rect x="38" y="52" width="84" height="68" rx="22" fill="#fff" stroke="#1976d2" stroke-width="5"/>
+          <circle cx="62" cy="80" r="8" fill="#243247"/><circle cx="98" cy="80" r="8" fill="#243247"/>
+          <path d="M60 101 Q80 116 101 101" fill="none" stroke="#43a047" stroke-width="6" stroke-linecap="round"/>
+          <path d="M80 35 L80 18" stroke="#1976d2" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="15" r="8" fill="#ef5350"/>
+          <text x="80" y="148" text-anchor="middle" font-size="18" font-family="Baloo 2" fill="#243247">x2 x3 x4</text>
+        </svg>
+      </div>
+      <div class="card">
+        <h2 class="section-title">🚀 Elige tu misión</h2>
+        <div class="grid">
+          <button class="btn-primary" onclick="show('tables')">Practicar tablas</button>
+          <button class="btn-blue" onclick="startQuiz('mezcla')">Reto rápido</button>
+          <button class="btn-green" onclick="show('bubbles')">Globos mágicos</button>
+          <button class="btn-purple" onclick="show('guide')">Mini guía</button>
+          <button class="btn-red" onclick="startQuiz('miscelanea')">MISCELÁNEA</button>
+          <button class="btn-blue" onclick="show('memory')">Memoria x</button>
+        </div>
+        <p class="small" style="margin-top:12px">Ideal para niños de primaria. Funciona en celular, tablet o computador. Se puede compartir por WhatsApp cuando esté publicado en un enlace.</p>
+      </div>
+      <div class="card">
+        <h2 class="section-title">⭐ Tu avance</h2>
+        <span class="pill">Estrellas: <b id="homeStars">0</b></span>
+        <span class="pill">Récord: <b id="homeRecord">0</b>/10</span>
+        <span class="pill">Nivel: <b id="homeLevel">Explorador</b></span>
+      </div>
+    </section>
+
+    <section id="tables" class="screen">
+      <div class="card">
+        <h2 class="section-title">🔢 Escoge una tabla</h2>
+        <p class="small">Empieza por una tabla. Luego prueba el reto mezclado.</p>
+        <div id="tableButtons" class="grid" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="quiz" class="screen">
+      <div class="topbar">
+        <div class="stat">⏱️ <span id="timer">60</span>s</div>
+        <div class="stat">✅ <span id="score">0</span></div>
+        <div class="stat">⭐ <span id="stars">0</span></div>
+      </div>
+      <div class="progress"><div id="bar" class="bar"></div></div>
+      <div class="question-card">
+        <p class="context" id="story">Construyamos juntos esta multiplicación.</p>
+        <div class="operation" id="operation">2 × 3</div>
+        <div id="visual" class="visual-row"></div>
+        <div class="answers" id="answers"></div>
+        <div id="feedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <section id="results" class="screen">
+      <div class="card">
+        <h2 class="section-title">🏆 Resultado final</h2>
+        <div class="result-big"><span id="finalScore">0</span>/10</div>
+        <div class="stars" id="finalStars">⭐</div>
+        <div class="badge" id="finalMessage">¡Buen trabajo!</div>
+        <button class="btn-green" style="width:100%;margin-top:8px" onclick="startQuiz(currentMode)">Jugar otra vez</button>
+        <button class="btn-blue" style="width:100%;margin-top:10px" onclick="show('tables')">Cambiar tabla</button>
+        <button class="btn-red" style="width:100%;margin-top:10px" onclick="startQuiz('miscelanea')">Ir a MISCELÁNEA</button>
+        <div class="grade-box">
+          <span>Calificación estimada</span>
+          <span class="grade-number" id="finalGrade">0.0</span>
+          <p id="gradeComment">Sigue practicando con alegría.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="bubbles" class="screen">
+      <div class="card">
+        <h2 class="section-title">🎈 Globos mágicos</h2>
+        <p class="small">Toca todos los resultados de la tabla elegida. Cada acierto suma una estrella.</p>
+        <div class="grid" style="margin-top:10px">
+          <button class="btn-primary" onclick="bubbleTable=2;newBubbles()">Tabla 2</button>
+          <button class="btn-blue" onclick="bubbleTable=3;newBubbles()">Tabla 3</button>
+          <button class="btn-green" onclick="bubbleTable=4;newBubbles()">Tabla 4</button>
+          <button class="btn-purple" onclick="bubbleTable=5;newBubbles()">Tabla 5</button>
+          <button class="btn-red" onclick="bubbleTable=6;newBubbles()">Tabla 6</button>
+          <button class="btn-primary" onclick="bubbleTable=7;newBubbles()">Tabla 7</button>
+          <button class="btn-blue" onclick="bubbleTable=8;newBubbles()">Tabla 8</button>
+          <button class="btn-green" onclick="bubbleTable=9;newBubbles()">Tabla 9</button>
+        </div>
+        <div class="badge" id="bubbleGoal">Elige una tabla.</div>
+        <div id="bubbleArea" class="mini-game"></div>
+      </div>
+    </section>
+
+    <section id="memory" class="screen">
+      <div class="card">
+        <h2 class="section-title">🧩 MISCELÁNEA: Memoria de tablas</h2>
+        <p class="small">Todas las tablas aparecen revueltas. Busca la respuesta correcta antes de que se te escape la idea.</p>
+        <div class="mix-title" id="memoryQuestion">Presiona comenzar</div>
+        <button class="btn-red" style="width:100%" onclick="newMemoryRound()">Comenzar MISCELÁNEA</button>
+        <div id="memoryArea" class="memory-grid"></div>
+        <div class="grade-box">
+          <span>Aciertos en memoria</span>
+          <span class="grade-number" id="memoryHits">0</span>
+          <p>Este juego fortalece rapidez mental y memoria visual.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide" class="screen">
+      <div class="card">
+        <h2 class="section-title">📘 Mini guía para aprender</h2>
+        <ul class="list">
+          <li>Multiplicar es sumar grupos iguales.</li>
+          <li>3 × 4 significa 3 grupos de 4 elementos.</li>
+          <li>Podemos dibujar, contar saltando o usar memoria.</li>
+          <li>La práctica diaria ayuda a responder más rápido.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 class="section-title">🧠 Truco visual</h2>
+        <p>Para resolver <b>4 × 3</b>, dibuja 4 cajitas con 3 estrellas en cada una.</p>
+        <div class="visual-row">
+          <span class="dot">⭐</span><span class="dot">⭐</span><span class="dot">⭐</span>
+          <span class="dot">⭐</span><span class="dot">⭐</span><span class="dot">⭐</span>
+          <span class="dot">⭐</span><span class="dot">⭐</span><span class="dot">⭐</span>
+          <span class="dot">⭐</span><span class="dot">⭐</span><span class="dot">⭐</span>
+        </div>
+        <p class="badge">4 grupos de 3 = 12 estrellas</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="show('home')">🏠 Inicio</button>
+    <button class="nav-btn" onclick="show('tables')">🔢 Tablas</button>
+    <button class="nav-btn" onclick="show('bubbles')">🎈 Juego</button>
+    <button class="nav-btn" onclick="startQuiz('miscelanea')">🎲 Mix</button>
+  </nav>
+
+  <script>
+    const screens=[...document.querySelectorAll('.screen')];
+    const navBtns=[...document.querySelectorAll('.nav-btn')];
+    const tableButtons=document.getElementById('tableButtons');
+    let totalStars=Number(localStorage.getItem('stars')||0);
+    let record=Number(localStorage.getItem('record')||0);
+    let currentMode='mezcla', currentQuestion=0, score=0, timer=60, interval=null, correctAnswer=0;
+    let selectedTable=null, bubbleTable=2, memoryAnswer=0, memoryHits=0;
+    const stories=[
+      'En una tienda de Colombia venden bolsitas con dulces iguales. ¿Cuántos dulces hay?',
+      'En el salón hay filas de colores. Contemos los grupos paso a paso.',
+      'Un equipo de fútbol guarda balones en canastas iguales. ¿Cuántos balones son?',
+      'Una familia compra paquetes con la misma cantidad de frutas. ¿Cuántas frutas reúne?',
+      'En el parque hay grupos de niños jugando. Multipliquemos para contar rápido.'
+    ];
+    function save(){localStorage.setItem('stars',totalStars);localStorage.setItem('record',record);updateHome()}
+    function updateHome(){
+      document.getElementById('homeStars').textContent=totalStars;
+      document.getElementById('homeRecord').textContent=record;
+      document.getElementById('homeLevel').textContent=totalStars<20?'Explorador':totalStars<60?'Campeón':'Maestro';
+      document.querySelectorAll('#stars').forEach(e=>e.textContent=totalStars);
+    }
+    function show(id){
+      screens.forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      navBtns.forEach(b=>b.classList.remove('active'));
+      if(id==='home')navBtns[0].classList.add('active');
+      if(id==='tables'||id==='quiz'||id==='results')navBtns[1].classList.add('active');
+      if(id==='bubbles'||id==='memory'||id==='guide')navBtns[2].classList.add('active');
+      if(id==='quiz' && currentMode==='miscelanea')navBtns[3].classList.add('active');
+      if(interval && id!=='quiz'){clearInterval(interval)}
+      updateHome();
+    }
+    for(let i=2;i<=10;i++){
+      const b=document.createElement('button');
+      b.className='table-btn'; b.innerHTML=`Tabla<br>${i}`;
+      b.onclick=()=>startQuiz(i); tableButtons.appendChild(b);
+    }
+    function startQuiz(mode){
+      currentMode=mode; selectedTable=Number.isInteger(mode)?mode:null; currentQuestion=0; score=0; timer=60;
+      document.getElementById('score').textContent=score; document.getElementById('timer').textContent=timer;
+      show('quiz'); nextQuestion();
+      clearInterval(interval);
+      interval=setInterval(()=>{timer--;document.getElementById('timer').textContent=timer;if(timer<=0)finish();},1000);
+    }
+    function nextQuestion(){
+      currentQuestion++;
+      if(currentQuestion>10){finish();return}
+      document.getElementById('bar').style.width=((currentQuestion-1)/10*100)+'%';
+      const a=(currentMode==='miscelanea')?rand(2,10):(selectedTable||rand(2,10)); const b=(currentMode==='miscelanea')?rand(1,10):rand(1,10);
+      correctAnswer=a*b;
+      document.getElementById('operation').textContent=`${a} × ${b}`;
+      document.getElementById('story').textContent=currentMode==='miscelanea'?'🎲 MISCELÁNEA: tablas revueltas. Piensa rápido, todas las tablas pueden aparecer en desorden.':stories[rand(0,stories.length-1)];
+      drawVisual(Math.min(a,b),Math.max(a,b));
+      const opts=makeOptions(correctAnswer);
+      const ans=document.getElementById('answers'); ans.innerHTML='';
+      opts.forEach(o=>{const btn=document.createElement('button');btn.className='answer';btn.textContent=o;btn.onclick=()=>check(btn,o);ans.appendChild(btn)});
+      document.getElementById('feedback').textContent='Pregunta '+currentQuestion+' de 10';
+    }
+    function drawVisual(groups,each){
+      const visual=document.getElementById('visual'); visual.innerHTML='';
+      const total=Math.min(groups*each,30);
+      for(let i=0;i<total;i++){const d=document.createElement('span');d.className='dot';d.textContent=['🍎','⭐','⚽','🐝','🌈'][i%5];visual.appendChild(d)}
+      if(groups*each>30){const more=document.createElement('span');more.className='pill';more.textContent='+'+(groups*each-30)+' más';visual.appendChild(more)}
+    }
+    function makeOptions(ans){
+      const set=new Set([ans]);
+      while(set.size<4){set.add(Math.max(1,ans+rand(-12,12)))}
+      return [...set].sort(()=>Math.random()-.5);
+    }
+    function check(btn,value){
+      document.querySelectorAll('.answer').forEach(b=>b.disabled=true);
+      if(value===correctAnswer){score++;totalStars+=2;btn.classList.add('correct');document.getElementById('feedback').textContent='¡Excelente! Multiplicar es sumar grupos iguales.'}
+      else{btn.classList.add('wrong');document.getElementById('feedback').textContent='Casi. La respuesta correcta era '+correctAnswer+'. Vuelve a intentarlo en la próxima.';[...document.querySelectorAll('.answer')].find(b=>Number(b.textContent)===correctAnswer)?.classList.add('correct')}
+      document.getElementById('score').textContent=score; save(); setTimeout(nextQuestion,1150);
+    }
+    function finish(){
+      clearInterval(interval);record=Math.max(record,score);save();
+      const grade=(score*0.5).toFixed(1);
+      document.getElementById('finalScore').textContent=score;
+      document.getElementById('finalStars').textContent='⭐'.repeat(Math.max(1,Math.ceil(score/2)));
+      document.getElementById('finalGrade').textContent=grade;
+      let comment='Paso a paso llegamos lejos. Repasa y vuelve a jugar.';
+      if(score>=9) comment='¡Excelente! Le quedó muy bien. Domina las tablas con seguridad.';
+      else if(score>=7) comment='Muy buen trabajo. Va fuerte, pero puede subir al nivel maestro.';
+      else if(score>=5) comment='Buen intento. Necesita practicar un poco más las tablas revueltas.';
+      else comment='Debe repasar con calma. La práctica diaria lo hará mejorar.';
+      document.getElementById('finalMessage').textContent=currentMode==='miscelanea'?'Resultado de MISCELÁNEA: tablas revueltas.':'¡Buen trabajo!';
+      document.getElementById('gradeComment').textContent=comment;
+      show('results')
+    }
+    function newBubbles(){
+      const area=document.getElementById('bubbleArea'); area.innerHTML='';
+      document.getElementById('bubbleGoal').textContent='Toca los múltiplos de la tabla del '+bubbleTable;
+      const corrects=Array.from({length:6},()=>bubbleTable*rand(1,10));
+      const nums=[...corrects]; while(nums.length<9)nums.push(rand(2,90)); nums.sort(()=>Math.random()-.5);
+      nums.forEach(n=>{const div=document.createElement('button');div.className='bubble';div.textContent=n;div.onclick=()=>{if(n%bubbleTable===0){div.classList.add('hit');totalStars++;save()}else{div.classList.add('miss')}};area.appendChild(div)});
+    }
+    function newMemoryRound(){
+      const a=rand(2,10), b=rand(1,10); memoryAnswer=a*b;
+      document.getElementById('memoryQuestion').textContent=`MISCELÁNEA: ¿cuánto es ${a} × ${b}?`;
+      const area=document.getElementById('memoryArea'); area.innerHTML='';
+      const options=makeOptions(memoryAnswer);
+      options.push(rand(2,100),rand(2,100));
+      options.sort(()=>Math.random()-.5).slice(0,6).forEach(n=>{
+        const btn=document.createElement('button');btn.className='memory-card';btn.textContent=n;
+        btn.onclick=()=>{if(n===memoryAnswer){btn.classList.add('ok');memoryHits++;totalStars+=2;document.getElementById('memoryHits').textContent=memoryHits;save();setTimeout(newMemoryRound,650)}else{btn.classList.add('no')}};
+        area.appendChild(btn);
+      });
+    }
+    function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+    updateHome();
+  </script>
+</body>
+</html>
